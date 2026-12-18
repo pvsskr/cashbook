@@ -61,7 +61,7 @@ async def add_expense(
     user = sb.table("users").select("*").eq("id", user_id).single().execute().data
     if user["status"] != "active":
         raise HTTPException(status_code=403, detail="Account paused by Admin")
-    if amount > float(user["daily_limit"]):
+    if user["role"] != "admin" and amount > float(user["daily_limit"]):
         raise HTTPException(status_code=400, detail=f"Exceeds daily limit of ₹{user['daily_limit']}")
 
     bill_url = ""
@@ -72,9 +72,10 @@ async def add_expense(
         sb.storage.from_("receipts").upload(filename, content, {"content-type": bill.content_type})
         bill_url = sb.storage.from_("receipts").get_public_url(filename)
 
+    status = "Approved" if user["role"] == "admin" else "Pending"
     res = sb.table("expenses").insert({
         "user_id": user_id, "amount": amount, "category": category,
-        "project_tag": project_tag, "payment_mode": payment_mode, "bill_url": bill_url
+        "project_tag": project_tag, "payment_mode": payment_mode, "bill_url": bill_url, "status": status
     }).execute()
     return res.data[0]
 
