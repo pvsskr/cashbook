@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a56db" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" />
   <title>CashBook — Staff, Admin & Customer Ledger</title>
   <style>
     :root {
@@ -109,7 +112,6 @@
         </div>
       </div>
 
-      <!-- Top Navigation Tabs -->
       <div class="tabs">
         <button id="tabEntriesBtn" class="tab active" onclick="switchTab('entries', this)">All Entries</button>
         <button id="tabCustBtn" class="tab" onclick="switchTab('customers', this)">Customers</button>
@@ -117,7 +119,6 @@
         <button id="teamTabBtn" class="tab hidden" onclick="switchTab('staff', this)">Team</button>
       </div>
 
-      <!-- Tab 1: All Entries -->
       <div id="entriesTabBox">
         <input id="searchInput" type="text" placeholder="🔍 Search category, customer, or member..." oninput="renderEntries()" />
         <div class="section-title">
@@ -127,7 +128,6 @@
         <div id="expenseList"></div>
       </div>
 
-      <!-- Tab 2: Customers / Bills -->
       <div id="customersTabBox" class="hidden">
         <div class="section-title">
           <span>Per-Customer Balances</span>
@@ -136,7 +136,6 @@
         <div id="customerList"></div>
       </div>
 
-      <!-- Tab 3: Detailed Totals Report (Staff & Customer Spend / Cash-In) -->
       <div id="reportTabBox" class="hidden">
         <div class="section-title"><span>Staff-Wise Cash In & Spend Totals</span></div>
         <div id="staffReportList"></div>
@@ -144,7 +143,6 @@
         <div id="custReportList"></div>
       </div>
 
-      <!-- Tab 4: Team & Admins (Admin Only) -->
       <div id="staffTabBox" class="hidden">
         <div class="section-title">
           <span>Team & Admins</span>
@@ -155,84 +153,78 @@
     </div>
   </div>
 
-  <!-- Bottom Action Bar -->
   <div id="bottomBar" class="bottom-bar hidden">
     <div class="bottom-inner">
       <button id="btnCashIn" onclick="openModal('cashInModal')" class="btn btn-green">+ CASH IN</button>
       <button id="btnCashOut" onclick="openModal('cashOutModal')" class="btn btn-red">- CASH OUT</button>
     </div>
   </div>
-  <!-- Add Cash Out Modal -->
-  <div id="cashOutModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
-    <div class="modal-sheet">
-      <div class="modal-head"><h3 style="color:var(--red);">- Cash Out (Expense)</h3><button class="close-x" onclick="closeModals()">✕</button></div>
-      <form onsubmit="submitExpense(event)">
-        <input name="amount" type="number" step="0.01" placeholder="Amount (₹)" required />
-        <select name="category"><option>Fuel</option><option>Food & Tea</option><option>Travel</option><option>Site Material</option><option>Bill Payment</option><option>Other</option></select>
-        <select id="outCustomerSelect" onchange="if(this.value) this.form.project_tag.value=this.value"><option value="">-- Customer / Bill (Optional) --</option></select>
-        <input name="project_tag" placeholder="Customer / Site / Bill Note" />
-        <select name="payment_mode"><option>Personal UPI</option><option>Cash</option><option>Bank Transfer</option></select>
-        <input name="bill" type="file" accept="image/*" />
-        <button class="btn btn-red">Save Cash Out</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add Cash In Modal -->
-  <div id="cashInModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
-    <div class="modal-sheet">
-      <div class="modal-head"><h3 style="color:var(--green);">+ Cash In (Received / Top-up)</h3><button class="close-x" onclick="closeModals()">✕</button></div>
-      <form onsubmit="giveTopup(event)">
-        <select id="staffSelect" name="user_id" required></select>
-        <input name="amount" type="number" step="0.01" placeholder="Amount (₹)" required />
-        <select name="mode"><option>UPI Transfer</option><option>Cash Given / Received</option><option>Bank NEFT/IMPS</option></select>
-        <select id="inCustomerSelect" onchange="if(this.value) this.form.notes.value=this.value"><option value="">-- From Customer / Bill (Optional) --</option></select>
-        <input name="notes" placeholder="Remark / Customer Name" />
-        <button class="btn btn-green">Save Cash In</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Edit Entry Modal (Works for both Cash In & Cash Out) -->
-  <div id="editModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
-    <div class="modal-sheet">
-      <div class="modal-head"><h3 id="editTitle">Edit Entry</h3><button class="close-x" onclick="closeModals()">✕</button></div>
-      <form onsubmit="saveEdit(event)">
-        <input type="hidden" id="editId" />
-        <input type="hidden" id="editType" />
-        <input id="editAmount" name="amount" type="number" step="0.01" placeholder="Amount (₹)" required />
-        <input id="editCatOrMode" name="cat_mode" placeholder="Category or Mode" required />
-        <input id="editTagOrNote" name="tag_note" placeholder="Customer / Site / Note" />
-        <select id="editPayMode" name="payment_mode"><option>Personal UPI</option><option>Cash</option><option>Bank Transfer</option></select>
-        <button class="btn btn-primary">Update Entry</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add Customer Modal -->
-  <div id="addCustomerModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
-    <div class="modal-sheet">
-      <div class="modal-head"><h3>Add Customer / Bill</h3><button class="close-x" onclick="closeModals()">✕</button></div>
-      <form onsubmit="addCustomer(event)">
-        <input name="name" placeholder="Customer Name or Bill Title" required />
-        <input name="phone" type="tel" placeholder="Mobile Number" />
-        <button class="btn btn-primary">Save Customer</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add Member Modal -->
-  <div id="addStaffModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
-    <div class="modal-sheet">
-      <div class="modal-head"><h3>Add Member / Admin</h3><button class="close-x" onclick="closeModals()">✕</button></div>
-      <form onsubmit="addStaff(event)">
-        <input name="name" placeholder="Full Name" required />
-        <input name="identifier" type="text" placeholder="Email or Mobile Number" required />
-        <select name="role"><option value="staff">Staff</option><option value="admin">Admin</option></select>
-        <button class="btn btn-primary">Save Member</button>
-      </form>
-    </div>
-  </div>
+  <div id="modalContainer"></div>
+  <script>
+    const modalsHTML = `
+      <div id="cashOutModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
+        <div class="modal-sheet">
+          <div class="modal-head"><h3 style="color:var(--red);">- Cash Out</h3><button class="close-x" onclick="closeModals()">✕</button></div>
+          <form onsubmit="submitExpense(event)">
+            <input name="amount" type="number" step="0.01" placeholder="Amount" required />
+            <select name="category"><option>Fuel</option><option>Food</option><option>Travel</option><option>Material</option><option>Bill</option><option>Other</option></select>
+            <select id="outCustomerSelect" onchange="if(this.value) this.form.project_tag.value=this.value"><option value="">-- Customer (Optional) --</option></select>
+            <input name="project_tag" placeholder="Customer / Site / Note" />
+            <select name="payment_mode"><option>Personal UPI</option><option>Cash</option><option>Bank</option></select>
+            <input name="bill" type="file" accept="image/*" />
+            <button class="btn btn-red">Save Cash Out</button>
+          </form>
+        </div>
+      </div>
+      <div id="cashInModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
+        <div class="modal-sheet">
+          <div class="modal-head"><h3 style="color:var(--green);">+ Cash In</h3><button class="close-x" onclick="closeModals()">✕</button></div>
+          <form onsubmit="giveTopup(event)">
+            <select id="staffSelect" name="user_id" required></select>
+            <input name="amount" type="number" step="0.01" placeholder="Amount" required />
+            <select name="mode"><option>UPI Transfer</option><option>Cash</option><option>Bank</option></select>
+            <select id="inCustomerSelect" onchange="if(this.value) this.form.notes.value=this.value"><option value="">-- From Customer (Optional) --</option></select>
+            <input name="notes" placeholder="Remark / Customer" />
+            <button class="btn btn-green">Save Cash In</button>
+          </form>
+        </div>
+      </div>
+      <div id="editModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
+        <div class="modal-sheet">
+          <div class="modal-head"><h3 id="editTitle">Edit Entry</h3><button class="close-x" onclick="closeModals()">✕</button></div>
+          <form onsubmit="saveEdit(event)">
+            <input type="hidden" id="editId" /><input type="hidden" id="editType" />
+            <input id="editAmount" type="number" step="0.01" placeholder="Amount" required />
+            <input id="editCatOrMode" placeholder="Category or Mode" required />
+            <input id="editTagOrNote" placeholder="Customer / Note" />
+            <select id="editPayMode"><option>Personal UPI</option><option>Cash</option><option>Bank</option></select>
+            <button class="btn btn-primary">Update</button>
+          </form>
+        </div>
+      </div>
+      <div id="addCustomerModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
+        <div class="modal-sheet">
+          <div class="modal-head"><h3>Add Customer</h3><button class="close-x" onclick="closeModals()">✕</button></div>
+          <form onsubmit="addCustomer(event)">
+            <input name="name" placeholder="Name or Bill" required />
+            <input name="phone" type="tel" placeholder="Mobile Number" />
+            <button class="btn btn-primary">Save</button>
+          </form>
+        </div>
+      </div>
+      <div id="addStaffModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
+        <div class="modal-sheet">
+          <div class="modal-head"><h3>Add Member</h3><button class="close-x" onclick="closeModals()">✕</button></div>
+          <form onsubmit="addStaff(event)">
+            <input name="name" placeholder="Full Name" required />
+            <input name="identifier" type="text" placeholder="Email or Mobile" required />
+            <select name="role"><option value="staff">Staff</option><option value="admin">Admin</option></select>
+            <button class="btn btn-primary">Save</button>
+          </form>
+        </div>
+      </div>`;
+    document.getElementById("modalContainer").innerHTML = modalsHTML;
+  </script>
   <script>
     let currentUser = JSON.parse(localStorage.getItem("cb_user") || "null");
     let dashData = null;
@@ -382,6 +374,13 @@
       closeModals(); loadDashboard();
     }
 
+    async function deleteEntry(type, id) {
+      if (!confirm("Delete this entry permanently?")) return;
+      const url = type === "in" ? `/api/topups/${id}` : `/api/expenses/${id}`;
+      await fetch(url, { method: "DELETE" });
+      loadDashboard();
+    }
+
     function renderEntries() {
       const q = document.getElementById("searchInput").value.toLowerCase();
       const userMap = {};
@@ -405,7 +404,8 @@
           <div>
             <div class="entry-amt ${e.type === 'in' ? 'amt-in' : 'amt-out'}">${e.type === 'in' ? '+' : '-'}₹${Number(e.amount).toLocaleString("en-IN")}</div>
             <div class="action-btns">
-              <button onclick="openEdit('${e.type}','${e.id}','${e.amount}','${e.title.replace(/'/g,"")}','${e.sub.replace(/'/g,"")}','${e.mode}')" class="mini-btn" style="background:#eef2ff; color:var(--primary)">✎ Edit</button>
+              <button onclick="openEdit('${e.type}','${e.id}','${e.amount}','${e.title.replace(/'/g,"")}','${e.sub.replace(/'/g,"")}','${e.mode}')" class="mini-btn" style="background:#eef2ff; color:var(--primary)">✎</button>
+              <button onclick="deleteEntry('${e.type}','${e.id}')" class="mini-btn" style="background:var(--red-bg); color:var(--red)">🗑</button>
               ${currentUser.role === "admin" && e.type === "out" && e.status === "Pending" ? `
                 <button onclick="setStatus('${e.id}','Approved')" class="mini-btn" style="background:var(--green-bg); color:var(--green)">✓</button>
                 <button onclick="setStatus('${e.id}','Rejected')" class="mini-btn" style="background:var(--red-bg); color:var(--red)">✕</button>` : ""}
