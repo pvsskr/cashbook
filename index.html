@@ -64,6 +64,9 @@
     .tab.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 
     .staff-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .cust-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+    .cust-top { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .cust-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: 8px; font-size: 12px; }
     .staff-name { font-weight: 700; font-size: 14px; }
     .staff-meta { font-size: 12px; color: var(--muted); }
     .staff-bal { font-weight: 800; font-size: 15px; color: var(--primary); text-align: right; }
@@ -99,7 +102,6 @@
   </style>
 </head>
 <body>
-
   <div class="topbar">
     <h1><span>📒</span> CashBook <span id="roleBadge" class="badge-role hidden"></span></h1>
     <button id="logoutBtn" onclick="logout()" class="btn-logout hidden">Logout</button>
@@ -113,6 +115,7 @@
       <input id="idInput" type="text" placeholder="Email or Mobile Number (e.g. 9876543210)" />
       <button onclick="login()" class="btn btn-primary">Continue →</button>
     </div>
+
     <div id="appBox" class="hidden">
       <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
         <div>
@@ -142,14 +145,12 @@
         </div>
       </div>
 
-      <!-- Main Screen Navigation Tabs -->
       <div class="tabs">
-        <button class="tab active" onclick="switchTab('entries', this)">All Entries</button>
-        <button class="tab" onclick="switchTab('customers', this)">Customers / Bills</button>
+        <button id="tabEntriesBtn" class="tab active" onclick="switchTab('entries', this)">All Entries</button>
+        <button id="tabCustBtn" class="tab" onclick="switchTab('customers', this)">Customers / Bills</button>
         <button id="teamTabBtn" class="tab hidden" onclick="switchTab('staff', this)">Team & Admins</button>
       </div>
 
-      <!-- Tab 1: Passbook Entries -->
       <div id="entriesTabBox">
         <input id="searchInput" type="text" placeholder="🔍 Search category, customer, or member..." oninput="renderEntries()" />
         <div class="section-title">
@@ -159,16 +160,14 @@
         <div id="expenseList"></div>
       </div>
 
-      <!-- Tab 2: Customers / Bills -->
       <div id="customersTabBox" class="hidden">
         <div class="section-title">
-          <span>Saved Customers / Bills</span>
+          <span>Customer / Bill Balances</span>
           <button onclick="openModal('addCustomerModal')" style="background:var(--primary); color:#fff; border:none; padding:5px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">+ Add Customer / Bill</button>
         </div>
         <div id="customerList"></div>
       </div>
 
-      <!-- Tab 3: Team & Admins (Admin Only) -->
       <div id="staffTabBox" class="hidden">
         <div class="section-title">
           <span>All Members</span>
@@ -179,7 +178,6 @@
     </div>
   </div>
 
-  <!-- Bottom Action Buttons -->
   <div id="bottomBar" class="bottom-bar hidden">
     <div class="bottom-inner">
       <button id="btnCashIn" onclick="openModal('cashInModal')" class="btn btn-green">+ CASH IN</button>
@@ -187,7 +185,6 @@
     </div>
   </div>
 
-  <!-- Modal: Cash Out (Expense) -->
   <div id="cashOutModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -221,7 +218,6 @@
     </div>
   </div>
 
-  <!-- Modal: Cash In (Add Funds / Received) -->
   <div id="cashInModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -245,7 +241,6 @@
     </div>
   </div>
 
-  <!-- Modal: Add Customer / Bill -->
   <div id="addCustomerModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -260,7 +255,6 @@
     </div>
   </div>
 
-  <!-- Modal: Add Member or Admin -->
   <div id="addStaffModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -349,6 +343,12 @@
       renderEntries();
     }
 
+    function filterByCustomer(name) {
+      document.getElementById("searchInput").value = name;
+      switchTab("entries", document.getElementById("tabEntriesBtn"));
+      renderEntries();
+    }
+
     function renderCustomers() {
       const custs = dashData.customers || [];
       const opts = `<option value="">-- Select Customer / Bill (Optional) --</option>` +
@@ -361,20 +361,47 @@
         list.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:13px; padding:20px;">No customers or bills added yet. Tap <b>+ Add Customer / Bill</b> above.</p>`;
         return;
       }
-      list.innerHTML = custs.map(c => `
-        <div class="staff-card">
-          <div>
-            <div class="staff-name">${c.name}</div>
-            <div class="staff-meta">${c.phone ? `📞 ${c.phone}` : "No number saved"}</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            ${c.phone ? `<a href="tel:${c.phone}" class="mini-btn" style="background:#eef2ff; color:var(--primary); text-decoration:none;">Call</a>` : ""}
-            <button onclick="deleteCustomer('${c.id}', '${c.name.replace(/'/g, "\\'")}')" class="mini-btn" style="background:var(--red-bg); color:var(--red);" title="Delete">🗑</button>
-          </div>
-        </div>
-      `).join("");
-    }
+      list.innerHTML = custs.map(c => {
+        const key = c.name.toLowerCase();
+        const cIn = dashData.topups
+          .filter(t => (t.notes || "").toLowerCase().includes(key))
+          .reduce((s, t) => s + Number(t.amount), 0);
+        const cOut = dashData.expenses
+          .filter(e => e.status === "Approved" && (e.project_tag || "").toLowerCase().includes(key))
+          .reduce((s, e) => s + Number(e.amount), 0);
+        const net = cIn - cOut;
+        const safeName = c.name.replace(/'/g, "\\'");
 
+        return `
+          <div class="cust-card">
+            <div class="cust-top">
+              <div>
+                <div class="staff-name">${c.name}</div>
+                <div class="staff-meta">${c.phone ? `📞 ${c.phone}` : "No number saved"}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button onclick="filterByCustomer('${safeName}')" class="mini-btn" style="background:#eef2ff; color:var(--primary);">Entries</button>
+                ${c.phone ? `<a href="tel:${c.phone}" class="mini-btn" style="background:#eef2ff; color:var(--primary); text-decoration:none;">Call</a>` : ""}
+                <button onclick="deleteCustomer('${c.id}', '${safeName}')" class="mini-btn" style="background:var(--red-bg); color:var(--red);" title="Delete">🗑</button>
+              </div>
+            </div>
+            <div class="cust-stats">
+              <div>
+                <div style="color:var(--muted); font-size:10px;">CASH IN (+)</div>
+                <strong style="color:var(--green);">₹${cIn.toLocaleString("en-IN")}</strong>
+              </div>
+              <div>
+                <div style="color:var(--muted); font-size:10px;">CASH OUT (-)</div>
+                <strong style="color:var(--red);">₹${cOut.toLocaleString("en-IN")}</strong>
+              </div>
+              <div style="text-align:right;">
+                <div style="color:var(--muted); font-size:10px;">NET BALANCE</div>
+                <strong style="color:${net >= 0 ? 'var(--primary)' : 'var(--red)'};">₹${net.toLocaleString("en-IN")}</strong>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
     function renderStaffList() {
       const sel = document.getElementById("staffSelect");
       sel.innerHTML = dashData.users.map(u => `<option value="${u.id}">${u.name} (${u.email})</option>`).join("");
@@ -400,6 +427,7 @@
           </div>`;
       }).join("");
     }
+
     async function addCustomer(ev) {
       ev.preventDefault();
       const res = await fetch("/api/customers", { method: "POST", body: new FormData(ev.target) });
