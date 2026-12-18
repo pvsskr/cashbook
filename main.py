@@ -47,6 +47,20 @@ def delete_user(user_id: str):
     sb.table("users").delete().eq("id", user_id).execute()
     return {"status": "deleted"}
 
+@app.post("/api/customers")
+def add_customer(name: str = Form(...), phone: str = Form("")):
+    sb = get_sb()
+    res = sb.table("customers").insert({
+        "name": name.strip(), "phone": phone.strip()
+    }).execute()
+    return res.data[0]
+
+@app.delete("/api/customers/{customer_id}")
+def delete_customer(customer_id: str):
+    sb = get_sb()
+    sb.table("customers").delete().eq("id", customer_id).execute()
+    return {"status": "deleted"}
+
 @app.post("/api/topups")
 def add_topup(user_id: str = Form(...), amount: float = Form(...), mode: str = Form("Cash Given"), notes: str = Form("")):
     sb = get_sb()
@@ -94,14 +108,15 @@ def update_status(expense_id: str, status: str = Form(...)):
 def get_dashboard(user_id: str):
     sb = get_sb()
     user = sb.table("users").select("*").eq("id", user_id).single().execute().data
+    customers = sb.table("customers").select("*").order("created_at", desc=True).execute().data
     if user["role"] == "admin":
         users = sb.table("users").select("*").execute().data
         topups = sb.table("wallet_topups").select("*").execute().data
         expenses = sb.table("expenses").select("*").order("created_at", desc=True).execute().data
-        return {"user": user, "users": users, "topups": topups, "expenses": expenses}
+        return {"user": user, "users": users, "customers": customers, "topups": topups, "expenses": expenses}
     else:
         topups = sb.table("wallet_topups").select("*").eq("user_id", user_id).execute().data
         expenses = sb.table("expenses").select("*").eq("user_id", user_id).order("created_at", desc=True).execute().data
         total_in = sum(float(t["amount"]) for t in topups)
         total_out = sum(float(e["amount"]) for e in expenses if e["status"] == "Approved")
-        return {"user": user, "balance": total_in - total_out, "topups": topups, "expenses": expenses}
+        return {"user": user, "customers": customers, "balance": total_in - total_out, "topups": topups, "expenses": expenses}
