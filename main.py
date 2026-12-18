@@ -69,6 +69,20 @@ def add_topup(user_id: str = Form(...), amount: float = Form(...), mode: str = F
     }).execute()
     return res.data[0]
 
+@app.put("/api/topups/{topup_id}")
+def edit_topup(topup_id: str, user_id: str = Form(...), amount: float = Form(...), mode: str = Form(...), notes: str = Form("")):
+    sb = get_sb()
+    res = sb.table("wallet_topups").update({
+        "user_id": user_id, "amount": amount, "mode": mode, "notes": notes
+    }).eq("id", topup_id).execute()
+    return res.data[0]
+
+@app.delete("/api/topups/{topup_id}")
+def delete_topup(topup_id: str):
+    sb = get_sb()
+    sb.table("wallet_topups").delete().eq("id", topup_id).execute()
+    return {"status": "deleted"}
+
 @app.post("/api/expenses")
 async def add_expense(
     user_id: str = Form(...),
@@ -97,6 +111,26 @@ async def add_expense(
         "project_tag": project_tag, "payment_mode": payment_mode, "bill_url": bill_url, "status": status
     }).execute()
     return res.data[0]
+
+@app.put("/api/expenses/{expense_id}")
+def edit_expense(
+    expense_id: str,
+    amount: float = Form(...),
+    category: str = Form(...),
+    project_tag: str = Form(""),
+    payment_mode: str = Form("Personal UPI")
+):
+    sb = get_sb()
+    res = sb.table("expenses").update({
+        "amount": amount, "category": category, "project_tag": project_tag, "payment_mode": payment_mode
+    }).eq("id", expense_id).execute()
+    return res.data[0]
+
+@app.delete("/api/expenses/{expense_id}")
+def delete_expense(expense_id: str):
+    sb = get_sb()
+    sb.table("expenses").delete().eq("id", expense_id).execute()
+    return {"status": "deleted"}
 
 @app.patch("/api/expenses/{expense_id}")
 def update_status(expense_id: str, status: str = Form(...)):
