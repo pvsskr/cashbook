@@ -317,18 +317,29 @@
       list.innerHTML = dashData.users.map(u => {
         const uIn = dashData.topups.filter(t => t.user_id === u.id).reduce((s, t) => s + Number(t.amount), 0);
         const uOut = dashData.expenses.filter(e => e.user_id === u.id && e.status === "Approved").reduce((s, e) => s + Number(e.amount), 0);
+        const canDelete = u.id !== currentUser.id;
         return `
           <div class="staff-card">
             <div>
               <div class="staff-name">${u.name} <span class="role-pill role-${u.role}">${u.role}</span></div>
               <div class="staff-meta">${u.email}</div>
             </div>
-            <div class="staff-bal">
-              ₹${(uIn - uOut).toLocaleString("en-IN")}
-              <div style="font-size:10px; color:var(--muted); font-weight:400;">Balance</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="staff-bal">
+                ₹${(uIn - uOut).toLocaleString("en-IN")}
+                <div style="font-size:10px; color:var(--muted); font-weight:400;">Balance</div>
+              </div>
+              ${canDelete ? `<button onclick="deleteMember('${u.id}', '${u.name.replace(/'/g, "\\'")}')" class="mini-btn" style="background:var(--red-bg); color:var(--red);" title="Delete Member">🗑</button>` : ""}
             </div>
           </div>`;
       }).join("");
+    }
+
+    async function deleteMember(userId, userName) {
+      if (!confirm(`Delete ${userName} and all their entries permanently?`)) return;
+      const res = await fetch(`/api/users/${userId}`, { method: "DELETE" });
+      if (!res.ok) return alert((await res.json()).detail || "Failed to delete member");
+      loadDashboard();
     }
 
     function renderEntries() {
