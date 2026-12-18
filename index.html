@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CashBook — Staff & Admin Ledger</title>
+  <title>CashBook — Staff, Admin & Customer Ledger</title>
   <style>
     :root {
       --primary: #1a56db;
@@ -60,7 +60,7 @@
     .split-box strong { font-size: 16px; }
 
     .tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #e5e7eb; padding: 4px; border-radius: 10px; }
-    .tab { flex: 1; text-align: center; padding: 8px; font-size: 13px; font-weight: 600; border-radius: 7px; cursor: pointer; color: var(--muted); border: none; background: transparent; }
+    .tab { flex: 1; text-align: center; padding: 8px 4px; font-size: 12px; font-weight: 600; border-radius: 7px; cursor: pointer; color: var(--muted); border: none; background: transparent; }
     .tab.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 
     .staff-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
@@ -86,7 +86,7 @@
     .amt-out { color: var(--red); }
     .amt-in { color: var(--green); }
     .action-btns { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
-    .mini-btn { border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .mini-btn { border: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
     .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); padding: 10px 14px; display: flex; justify-content: center; gap: 10px; z-index: 30; }
     .bottom-inner { max-width: 540px; width: 100%; display: flex; gap: 10px; }
@@ -114,12 +114,15 @@
       <button onclick="login()" class="btn btn-primary">Continue →</button>
     </div>
     <div id="appBox" class="hidden">
-      <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+      <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
         <div>
           <small style="color: var(--muted);">Logged in as</small>
           <div id="userName" style="font-weight: 700; font-size: 16px;"></div>
         </div>
-        <button onclick="exportCSV()" style="background:#fff; border:1px solid var(--border); padding:6px 10px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">⬇ Export CSV</button>
+        <div style="display:flex; gap:6px;">
+          <button onclick="openModal('addCustomerModal')" style="background:var(--primary); color:#fff; border:none; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">+ Customer / Bill</button>
+          <button onclick="exportCSV()" style="background:#fff; border:1px solid var(--border); padding:6px 10px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">⬇ CSV</button>
+        </div>
       </div>
 
       <div class="summary-card">
@@ -139,26 +142,39 @@
         </div>
       </div>
 
-      <div id="adminTabs" class="tabs hidden">
+      <!-- Main Screen Navigation Tabs -->
+      <div class="tabs">
         <button class="tab active" onclick="switchTab('entries', this)">All Entries</button>
-        <button class="tab" onclick="switchTab('staff', this)">Team & Admins</button>
+        <button class="tab" onclick="switchTab('customers', this)">Customers / Bills</button>
+        <button id="teamTabBtn" class="tab hidden" onclick="switchTab('staff', this)">Team & Admins</button>
       </div>
 
+      <!-- Tab 1: Passbook Entries -->
+      <div id="entriesTabBox">
+        <input id="searchInput" type="text" placeholder="🔍 Search category, customer, or member..." oninput="renderEntries()" />
+        <div class="section-title">
+          <span>Passbook Entries</span>
+          <span id="entryCount">0 entries</span>
+        </div>
+        <div id="expenseList"></div>
+      </div>
+
+      <!-- Tab 2: Customers / Bills -->
+      <div id="customersTabBox" class="hidden">
+        <div class="section-title">
+          <span>Saved Customers / Bills</span>
+          <button onclick="openModal('addCustomerModal')" style="background:var(--primary); color:#fff; border:none; padding:5px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">+ Add Customer / Bill</button>
+        </div>
+        <div id="customerList"></div>
+      </div>
+
+      <!-- Tab 3: Team & Admins (Admin Only) -->
       <div id="staffTabBox" class="hidden">
         <div class="section-title">
           <span>All Members</span>
           <button onclick="openModal('addStaffModal')" style="background:var(--primary); color:#fff; border:none; padding:5px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">+ Add Member / Admin</button>
         </div>
         <div id="staffList"></div>
-      </div>
-
-      <div id="entriesTabBox">
-        <input id="searchInput" type="text" placeholder="🔍 Search category, project tag, or member..." oninput="renderEntries()" />
-        <div class="section-title">
-          <span>Passbook Entries</span>
-          <span id="entryCount">0 entries</span>
-        </div>
-        <div id="expenseList"></div>
       </div>
     </div>
   </div>
@@ -186,9 +202,13 @@
           <option>Travel / Auto</option>
           <option>Site Material</option>
           <option>Office Supplies</option>
+          <option>Bill Payment</option>
           <option>Other</option>
         </select>
-        <input name="project_tag" placeholder="Site / Project / Vehicle Tag (optional)" />
+        <select id="outCustomerSelect" onchange="if(this.value) this.form.project_tag.value=this.value">
+          <option value="">-- Select Customer / Bill (Optional) --</option>
+        </select>
+        <input name="project_tag" placeholder="Or type Customer / Site / Bill Note" />
         <select name="payment_mode">
           <option>Personal UPI</option>
           <option>Cash</option>
@@ -216,8 +236,26 @@
           <option>Cash Given / Received</option>
           <option>Bank NEFT/IMPS</option>
         </select>
-        <input name="notes" placeholder="Remark / Purpose (e.g., Site Advance or Cash Received)" />
+        <select id="inCustomerSelect" onchange="if(this.value) this.form.notes.value=this.value">
+          <option value="">-- Received From Customer / Bill (Optional) --</option>
+        </select>
+        <input name="notes" placeholder="Remark / Customer Name / Bill Note" />
         <button class="btn btn-green">Save Cash In Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Customer / Bill -->
+  <div id="addCustomerModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Add Customer / Bill</h3>
+        <button class="close-x" onclick="closeModals()">✕</button>
+      </div>
+      <form onsubmit="addCustomer(event)">
+        <input name="name" placeholder="Customer Name or Bill Title" required />
+        <input name="phone" type="tel" placeholder="Mobile Number (e.g. 9876543210)" />
+        <button class="btn btn-primary">Save Customer / Bill</button>
       </form>
     </div>
   </div>
@@ -272,6 +310,7 @@
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       el.classList.add("active");
       document.getElementById("entriesTabBox").classList.toggle("hidden", tab !== "entries");
+      document.getElementById("customersTabBox").classList.toggle("hidden", tab !== "customers");
       document.getElementById("staffTabBox").classList.toggle("hidden", tab !== "staff");
     }
 
@@ -300,13 +339,40 @@
 
       if (currentUser.role === "admin") {
         document.getElementById("netLabel").innerText = "Total Company Float Balance";
-        document.getElementById("adminTabs").classList.remove("hidden");
+        document.getElementById("teamTabBtn").classList.remove("hidden");
         renderStaffList();
       } else {
         document.getElementById("staffSelect").innerHTML = `<option value="${currentUser.id}">${currentUser.name} (Self / Cash Received)</option>`;
       }
 
+      renderCustomers();
       renderEntries();
+    }
+
+    function renderCustomers() {
+      const custs = dashData.customers || [];
+      const opts = `<option value="">-- Select Customer / Bill (Optional) --</option>` +
+        custs.map(c => `<option value="${c.name}${c.phone ? ' (' + c.phone + ')' : ''}">${c.name}${c.phone ? ' • ' + c.phone : ''}</option>`).join("");
+      document.getElementById("outCustomerSelect").innerHTML = opts;
+      document.getElementById("inCustomerSelect").innerHTML = opts;
+
+      const list = document.getElementById("customerList");
+      if (!custs.length) {
+        list.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:13px; padding:20px;">No customers or bills added yet. Tap <b>+ Add Customer / Bill</b> above.</p>`;
+        return;
+      }
+      list.innerHTML = custs.map(c => `
+        <div class="staff-card">
+          <div>
+            <div class="staff-name">${c.name}</div>
+            <div class="staff-meta">${c.phone ? `📞 ${c.phone}` : "No number saved"}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${c.phone ? `<a href="tel:${c.phone}" class="mini-btn" style="background:#eef2ff; color:var(--primary); text-decoration:none;">Call</a>` : ""}
+            <button onclick="deleteCustomer('${c.id}', '${c.name.replace(/'/g, "\\'")}')" class="mini-btn" style="background:var(--red-bg); color:var(--red);" title="Delete">🗑</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function renderStaffList() {
@@ -333,6 +399,21 @@
             </div>
           </div>`;
       }).join("");
+    }
+    async function addCustomer(ev) {
+      ev.preventDefault();
+      const res = await fetch("/api/customers", { method: "POST", body: new FormData(ev.target) });
+      if (!res.ok) return alert("Error saving customer");
+      ev.target.reset();
+      closeModals();
+      loadDashboard();
+    }
+
+    async function deleteCustomer(custId, custName) {
+      if (!confirm(`Delete ${custName}?`)) return;
+      const res = await fetch(`/api/customers/${custId}`, { method: "DELETE" });
+      if (!res.ok) return alert("Failed to delete customer");
+      loadDashboard();
     }
 
     async function deleteMember(userId, userName) {
@@ -436,7 +517,7 @@
 
     function exportCSV() {
       if (!dashData) return;
-      const rows = [["Date", "Type", "Category/Mode", "Tag", "Amount", "Status"]];
+      const rows = [["Date", "Type", "Category/Mode", "Customer/Tag", "Amount", "Status"]];
       dashData.expenses.forEach(e => rows.push([e.created_at, "Cash Out", e.category, e.project_tag, e.amount, e.status]));
       dashData.topups.forEach(t => rows.push([t.created_at, "Cash In", t.mode, t.notes, t.amount, "Approved"]));
       const csv = rows.map(r => r.join(",")).join("\n");
