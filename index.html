@@ -6,75 +6,45 @@
   <title>CashBook — Staff, Admin & Customer Ledger</title>
   <style>
     :root {
-      --primary: #1a56db;
-      --green: #0e9f6e;
-      --green-bg: #def7ec;
-      --red: #e02424;
-      --red-bg: #fde8e8;
-      --amber: #d97706;
-      --amber-bg: #fef3c7;
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
+      --primary: #1a56db; --green: #0e9f6e; --green-bg: #def7ec;
+      --red: #e02424; --red-bg: #fde8e8; --amber: #d97706; --amber-bg: #fef3c7;
+      --bg: #f3f4f6; --card: #ffffff; --text: #111827; --muted: #6b7280; --border: #e5e7eb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
     .hidden { display: none !important; }
-
-    .topbar {
-      background: var(--primary); color: #fff; padding: 14px 18px;
-      display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-    }
+    .topbar { background: var(--primary); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
     .topbar h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .badge-role { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 12px; font-size: 11px; text-transform: uppercase; }
     .btn-logout { background: rgba(255,255,255,0.15); border: none; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; }
-
     .container { max-width: 540px; margin: 0 auto; padding: 14px; }
     .login-card { background: var(--card); border-radius: 14px; padding: 28px 20px; margin-top: 40px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); text-align: center; }
     .login-logo { width: 52px; height: 52px; background: var(--primary); color: #fff; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; margin-bottom: 12px; }
-    .login-card h2 { font-size: 20px; margin-bottom: 6px; }
-    .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
-
-    input, select {
-      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 14px; margin-bottom: 10px; background: #fff;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    input, select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; margin-bottom: 10px; background: #fff; }
     .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-green { background: var(--green); color: #fff; }
     .btn-red { background: var(--red); color: #fff; }
-
     .summary-card { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 14px; border: 1px solid var(--border); }
     .net-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .net-label { font-size: 13px; color: var(--muted); font-weight: 600; }
-    .net-val { font-size: 24px; font-weight: 800; color: var(--text); }
+    .net-val { font-size: 24px; font-weight: 800; }
     .split-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 12px; }
     .split-box { padding: 8px 10px; border-radius: 8px; }
     .in-box { background: var(--green-bg); color: var(--green); }
     .out-box { background: var(--red-bg); color: var(--red); }
-    .split-box small { display: block; font-size: 11px; font-weight: 600; }
-    .split-box strong { font-size: 16px; }
-
-    .tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #e5e7eb; padding: 4px; border-radius: 10px; }
-    .tab { flex: 1; text-align: center; padding: 8px 4px; font-size: 12px; font-weight: 600; border-radius: 7px; cursor: pointer; color: var(--muted); border: none; background: transparent; }
+    .tabs { display: flex; gap: 4px; margin-bottom: 14px; background: #e5e7eb; padding: 4px; border-radius: 10px; overflow-x: auto; }
+    .tab { flex: 1; text-align: center; padding: 8px 4px; font-size: 11px; font-weight: 700; border-radius: 7px; cursor: pointer; color: var(--muted); border: none; background: transparent; white-space: nowrap; }
     .tab.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-
-    .staff-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
     .cust-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
     .cust-top { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
     .cust-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: 8px; font-size: 12px; }
     .staff-name { font-weight: 700; font-size: 14px; }
     .staff-meta { font-size: 12px; color: var(--muted); }
-    .staff-bal { font-weight: 800; font-size: 15px; color: var(--primary); text-align: right; }
     .role-pill { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; margin-left: 4px; }
     .role-admin { background: #dbeafe; color: #1e40af; }
     .role-staff { background: #f3f4f6; color: #374151; }
-
-    .section-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
+    .section-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
     .entry-card { background: var(--card); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; border-left: 4px solid var(--red); box-shadow: 0 1px 3px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: flex-start; }
     .entry-card.cash-in { border-left-color: var(--green); }
     .entry-cat { font-weight: 700; font-size: 14px; }
@@ -84,19 +54,15 @@
     .st-Pending { background: var(--amber-bg); color: var(--amber); }
     .st-Approved { background: var(--green-bg); color: var(--green); }
     .st-Rejected { background: var(--red-bg); color: var(--red); }
-
     .entry-amt { font-weight: 800; font-size: 16px; text-align: right; }
     .amt-out { color: var(--red); }
     .amt-in { color: var(--green); }
-    .action-btns { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
-    .mini-btn { border: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
-
+    .action-btns { display: flex; gap: 5px; margin-top: 6px; justify-content: flex-end; }
+    .mini-btn { border: none; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); padding: 10px 14px; display: flex; justify-content: center; gap: 10px; z-index: 30; }
     .bottom-inner { max-width: 540px; width: 100%; display: flex; gap: 10px; }
-
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
-    .modal-sheet { background: #fff; width: 100%; max-width: 540px; border-radius: 18px 18px 0 0; padding: 20px; animation: slideUp 0.2s ease-out; }
-    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-sheet { background: #fff; width: 100%; max-width: 540px; border-radius: 18px 18px 0 0; padding: 20px; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .close-x { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
   </style>
@@ -106,16 +72,14 @@
     <h1><span>📒</span> CashBook <span id="roleBadge" class="badge-role hidden"></span></h1>
     <button id="logoutBtn" onclick="logout()" class="btn-logout hidden">Logout</button>
   </div>
-
   <div class="container">
     <div id="loginBox" class="login-card">
       <div class="login-logo">₹</div>
       <h2>Staff & Admin CashBook</h2>
-      <p>Sign in with your registered Email or Mobile Number</p>
-      <input id="idInput" type="text" placeholder="Email or Mobile Number (e.g. 9876543210)" />
+      <p style="font-size:13px; color:var(--muted); margin-bottom:18px;">Sign in with your registered Email or Mobile Number</p>
+      <input id="idInput" type="text" placeholder="Email or Mobile Number" />
       <button onclick="login()" class="btn btn-primary">Continue →</button>
     </div>
-
     <div id="appBox" class="hidden">
       <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
         <div>
@@ -145,12 +109,15 @@
         </div>
       </div>
 
+      <!-- Top Navigation Tabs -->
       <div class="tabs">
         <button id="tabEntriesBtn" class="tab active" onclick="switchTab('entries', this)">All Entries</button>
-        <button id="tabCustBtn" class="tab" onclick="switchTab('customers', this)">Customers / Bills</button>
-        <button id="teamTabBtn" class="tab hidden" onclick="switchTab('staff', this)">Team & Admins</button>
+        <button id="tabCustBtn" class="tab" onclick="switchTab('customers', this)">Customers</button>
+        <button id="tabReportBtn" class="tab" onclick="switchTab('report', this)">Totals Report</button>
+        <button id="teamTabBtn" class="tab hidden" onclick="switchTab('staff', this)">Team</button>
       </div>
 
+      <!-- Tab 1: All Entries -->
       <div id="entriesTabBox">
         <input id="searchInput" type="text" placeholder="🔍 Search category, customer, or member..." oninput="renderEntries()" />
         <div class="section-title">
@@ -160,114 +127,108 @@
         <div id="expenseList"></div>
       </div>
 
+      <!-- Tab 2: Customers / Bills -->
       <div id="customersTabBox" class="hidden">
         <div class="section-title">
-          <span>Customer / Bill Balances</span>
-          <button onclick="openModal('addCustomerModal')" style="background:var(--primary); color:#fff; border:none; padding:5px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">+ Add Customer / Bill</button>
+          <span>Per-Customer Balances</span>
+          <button onclick="openModal('addCustomerModal')" style="background:var(--primary); color:#fff; border:none; padding:5px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">+ Add Customer</button>
         </div>
         <div id="customerList"></div>
       </div>
 
+      <!-- Tab 3: Detailed Totals Report (Staff & Customer Spend / Cash-In) -->
+      <div id="reportTabBox" class="hidden">
+        <div class="section-title"><span>Staff-Wise Cash In & Spend Totals</span></div>
+        <div id="staffReportList"></div>
+        <div class="section-title" style="margin-top:16px;"><span>Customer-Wise Cash In & Spend Totals</span></div>
+        <div id="custReportList"></div>
+      </div>
+
+      <!-- Tab 4: Team & Admins (Admin Only) -->
       <div id="staffTabBox" class="hidden">
         <div class="section-title">
-          <span>All Members</span>
-          <button onclick="openModal('addStaffModal')" style="background:var(--primary); color:#fff; border:none; padding:5px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">+ Add Member / Admin</button>
+          <span>Team & Admins</span>
+          <button onclick="openModal('addStaffModal')" style="background:var(--primary); color:#fff; border:none; padding:5px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">+ Add Member</button>
         </div>
         <div id="staffList"></div>
       </div>
     </div>
   </div>
 
+  <!-- Bottom Action Bar -->
   <div id="bottomBar" class="bottom-bar hidden">
     <div class="bottom-inner">
       <button id="btnCashIn" onclick="openModal('cashInModal')" class="btn btn-green">+ CASH IN</button>
       <button id="btnCashOut" onclick="openModal('cashOutModal')" class="btn btn-red">- CASH OUT</button>
     </div>
   </div>
-
+  <!-- Add Cash Out Modal -->
   <div id="cashOutModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
-      <div class="modal-head">
-        <h3 style="color:var(--red);">- Cash Out (Expense)</h3>
-        <button class="close-x" onclick="closeModals()">✕</button>
-      </div>
+      <div class="modal-head"><h3 style="color:var(--red);">- Cash Out (Expense)</h3><button class="close-x" onclick="closeModals()">✕</button></div>
       <form onsubmit="submitExpense(event)">
         <input name="amount" type="number" step="0.01" placeholder="Amount (₹)" required />
-        <select name="category">
-          <option>Fuel</option>
-          <option>Food & Tea</option>
-          <option>Travel / Auto</option>
-          <option>Site Material</option>
-          <option>Office Supplies</option>
-          <option>Bill Payment</option>
-          <option>Other</option>
-        </select>
-        <select id="outCustomerSelect" onchange="if(this.value) this.form.project_tag.value=this.value">
-          <option value="">-- Select Customer / Bill (Optional) --</option>
-        </select>
-        <input name="project_tag" placeholder="Or type Customer / Site / Bill Note" />
-        <select name="payment_mode">
-          <option>Personal UPI</option>
-          <option>Cash</option>
-          <option>Bank Transfer</option>
-        </select>
-        <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">Attach Bill / UPI Screenshot:</label>
+        <select name="category"><option>Fuel</option><option>Food & Tea</option><option>Travel</option><option>Site Material</option><option>Bill Payment</option><option>Other</option></select>
+        <select id="outCustomerSelect" onchange="if(this.value) this.form.project_tag.value=this.value"><option value="">-- Customer / Bill (Optional) --</option></select>
+        <input name="project_tag" placeholder="Customer / Site / Bill Note" />
+        <select name="payment_mode"><option>Personal UPI</option><option>Cash</option><option>Bank Transfer</option></select>
         <input name="bill" type="file" accept="image/*" />
-        <button class="btn btn-red">Save Cash Out Entry</button>
+        <button class="btn btn-red">Save Cash Out</button>
       </form>
     </div>
   </div>
 
+  <!-- Add Cash In Modal -->
   <div id="cashInModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
-      <div class="modal-head">
-        <h3 style="color:var(--green);">+ Cash In (Add Funds / Received)</h3>
-        <button class="close-x" onclick="closeModals()">✕</button>
-      </div>
+      <div class="modal-head"><h3 style="color:var(--green);">+ Cash In (Received / Top-up)</h3><button class="close-x" onclick="closeModals()">✕</button></div>
       <form onsubmit="giveTopup(event)">
         <select id="staffSelect" name="user_id" required></select>
         <input name="amount" type="number" step="0.01" placeholder="Amount (₹)" required />
-        <select name="mode">
-          <option>UPI Transfer</option>
-          <option>Cash Given / Received</option>
-          <option>Bank NEFT/IMPS</option>
-        </select>
-        <select id="inCustomerSelect" onchange="if(this.value) this.form.notes.value=this.value">
-          <option value="">-- Received From Customer / Bill (Optional) --</option>
-        </select>
-        <input name="notes" placeholder="Remark / Customer Name / Bill Note" />
-        <button class="btn btn-green">Save Cash In Entry</button>
+        <select name="mode"><option>UPI Transfer</option><option>Cash Given / Received</option><option>Bank NEFT/IMPS</option></select>
+        <select id="inCustomerSelect" onchange="if(this.value) this.form.notes.value=this.value"><option value="">-- From Customer / Bill (Optional) --</option></select>
+        <input name="notes" placeholder="Remark / Customer Name" />
+        <button class="btn btn-green">Save Cash In</button>
       </form>
     </div>
   </div>
 
+  <!-- Edit Entry Modal (Works for both Cash In & Cash Out) -->
+  <div id="editModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
+    <div class="modal-sheet">
+      <div class="modal-head"><h3 id="editTitle">Edit Entry</h3><button class="close-x" onclick="closeModals()">✕</button></div>
+      <form onsubmit="saveEdit(event)">
+        <input type="hidden" id="editId" />
+        <input type="hidden" id="editType" />
+        <input id="editAmount" name="amount" type="number" step="0.01" placeholder="Amount (₹)" required />
+        <input id="editCatOrMode" name="cat_mode" placeholder="Category or Mode" required />
+        <input id="editTagOrNote" name="tag_note" placeholder="Customer / Site / Note" />
+        <select id="editPayMode" name="payment_mode"><option>Personal UPI</option><option>Cash</option><option>Bank Transfer</option></select>
+        <button class="btn btn-primary">Update Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Customer Modal -->
   <div id="addCustomerModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>Add Customer / Bill</h3>
-        <button class="close-x" onclick="closeModals()">✕</button>
-      </div>
+      <div class="modal-head"><h3>Add Customer / Bill</h3><button class="close-x" onclick="closeModals()">✕</button></div>
       <form onsubmit="addCustomer(event)">
         <input name="name" placeholder="Customer Name or Bill Title" required />
-        <input name="phone" type="tel" placeholder="Mobile Number (e.g. 9876543210)" />
-        <button class="btn btn-primary">Save Customer / Bill</button>
+        <input name="phone" type="tel" placeholder="Mobile Number" />
+        <button class="btn btn-primary">Save Customer</button>
       </form>
     </div>
   </div>
 
+  <!-- Add Member Modal -->
   <div id="addStaffModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>Add New Member</h3>
-        <button class="close-x" onclick="closeModals()">✕</button>
-      </div>
+      <div class="modal-head"><h3>Add Member / Admin</h3><button class="close-x" onclick="closeModals()">✕</button></div>
       <form onsubmit="addStaff(event)">
         <input name="name" placeholder="Full Name" required />
         <input name="identifier" type="text" placeholder="Email or Mobile Number" required />
-        <select name="role">
-          <option value="staff">Staff (Needs Approval for Expenses)</option>
-          <option value="admin">Admin (Full Control & Can Add Members)</option>
-        </select>
+        <select name="role"><option value="staff">Staff</option><option value="admin">Admin</option></select>
         <button class="btn btn-primary">Save Member</button>
       </form>
     </div>
@@ -275,14 +236,12 @@
   <script>
     let currentUser = JSON.parse(localStorage.getItem("cb_user") || "null");
     let dashData = null;
-
     if (currentUser) loadDashboard();
 
     async function login() {
       const idVal = document.getElementById("idInput").value;
-      if (!idVal) return alert("Enter your Email or Mobile Number");
-      const fd = new FormData();
-      fd.append("identifier", idVal);
+      if (!idVal) return alert("Enter Email or Mobile Number");
+      const fd = new FormData(); fd.append("identifier", idVal);
       const res = await fetch("/api/login", { method: "POST", body: fd });
       if (!res.ok) return alert((await res.json()).detail);
       currentUser = await res.json();
@@ -290,22 +249,17 @@
       loadDashboard();
     }
 
-    function logout() {
-      localStorage.removeItem("cb_user");
-      location.reload();
-    }
-
+    function logout() { localStorage.removeItem("cb_user"); location.reload(); }
     function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
-    function closeModals() {
-      document.querySelectorAll(".modal-bg").forEach(m => m.classList.add("hidden"));
-    }
+    function closeModals() { document.querySelectorAll(".modal-bg").forEach(m => m.classList.add("hidden")); }
 
     function switchTab(tab, el) {
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       el.classList.add("active");
-      document.getElementById("entriesTabBox").classList.toggle("hidden", tab !== "entries");
-      document.getElementById("customersTabBox").classList.toggle("hidden", tab !== "customers");
-      document.getElementById("staffTabBox").classList.toggle("hidden", tab !== "staff");
+      ["entries", "customers", "report", "staff"].forEach(k => {
+        const box = document.getElementById(k + "TabBox");
+        if (box) box.classList.toggle("hidden", k !== tab);
+      });
     }
 
     async function loadDashboard() {
@@ -313,20 +267,15 @@
       document.getElementById("appBox").classList.remove("hidden");
       document.getElementById("logoutBtn").classList.remove("hidden");
       document.getElementById("bottomBar").classList.remove("hidden");
-
       const badge = document.getElementById("roleBadge");
-      badge.innerText = currentUser.role;
-      badge.classList.remove("hidden");
+      badge.innerText = currentUser.role; badge.classList.remove("hidden");
       document.getElementById("userName").innerText = currentUser.name;
 
       const res = await fetch(`/api/dashboard/${currentUser.id}`);
       dashData = await res.json();
 
       const totalIn = dashData.topups.reduce((s, t) => s + Number(t.amount), 0);
-      const totalOut = dashData.expenses
-        .filter(e => e.status === "Approved")
-        .reduce((s, e) => s + Number(e.amount), 0);
-
+      const totalOut = dashData.expenses.filter(e => e.status === "Approved").reduce((s, e) => s + Number(e.amount), 0);
       document.getElementById("totalIn").innerText = `₹${totalIn.toLocaleString("en-IN")}`;
       document.getElementById("totalOut").innerText = `₹${totalOut.toLocaleString("en-IN")}`;
       document.getElementById("netBalance").innerText = `₹${(totalIn - totalOut).toLocaleString("en-IN")}`;
@@ -336,223 +285,154 @@
         document.getElementById("teamTabBtn").classList.remove("hidden");
         renderStaffList();
       } else {
-        document.getElementById("staffSelect").innerHTML = `<option value="${currentUser.id}">${currentUser.name} (Self / Cash Received)</option>`;
+        document.getElementById("staffSelect").innerHTML = `<option value="${currentUser.id}">${currentUser.name} (Self)</option>`;
       }
-
       renderCustomers();
+      renderTotalsReport();
       renderEntries();
     }
 
-    function filterByCustomer(name) {
-      document.getElementById("searchInput").value = name;
-      switchTab("entries", document.getElementById("tabEntriesBtn"));
-      renderEntries();
+    function renderTotalsReport() {
+      const members = dashData.users || [currentUser];
+      document.getElementById("staffReportList").innerHTML = members.map(u => {
+        const uIn = dashData.topups.filter(t => t.user_id === u.id).reduce((s, t) => s + Number(t.amount), 0);
+        const uOut = dashData.expenses.filter(e => e.user_id === u.id && e.status === "Approved").reduce((s, e) => s + Number(e.amount), 0);
+        return `<div class="cust-card"><div class="staff-name">${u.name} <span class="role-pill role-${u.role}">${u.role}</span></div>
+          <div class="cust-stats">
+            <div><small style="color:var(--muted)">IN (+)</small><br><strong style="color:var(--green)">₹${uIn.toLocaleString("en-IN")}</strong></div>
+            <div><small style="color:var(--muted)">SPENT (-)</small><br><strong style="color:var(--red)">₹${uOut.toLocaleString("en-IN")}</strong></div>
+            <div style="text-align:right"><small style="color:var(--muted)">NET</small><br><strong>₹${(uIn - uOut).toLocaleString("en-IN")}</strong></div>
+          </div></div>`;
+      }).join("");
+
+      const custs = dashData.customers || [];
+      document.getElementById("custReportList").innerHTML = custs.length ? custs.map(c => {
+        const k = c.name.toLowerCase();
+        const cIn = dashData.topups.filter(t => (t.notes || "").toLowerCase().includes(k)).reduce((s, t) => s + Number(t.amount), 0);
+        const cOut = dashData.expenses.filter(e => e.status === "Approved" && (e.project_tag || "").toLowerCase().includes(k)).reduce((s, e) => s + Number(e.amount), 0);
+        return `<div class="cust-card"><div class="staff-name">${c.name}</div>
+          <div class="cust-stats">
+            <div><small style="color:var(--muted)">IN (+)</small><br><strong style="color:var(--green)">₹${cIn.toLocaleString("en-IN")}</strong></div>
+            <div><small style="color:var(--muted)">OUT (-)</small><br><strong style="color:var(--red)">₹${cOut.toLocaleString("en-IN")}</strong></div>
+            <div style="text-align:right"><small style="color:var(--muted)">BALANCE</small><br><strong>₹${(cIn - cOut).toLocaleString("en-IN")}</strong></div>
+          </div></div>`;
+      }).join("") : `<p style="font-size:12px; color:var(--muted);">No customers added yet.</p>`;
     }
 
     function renderCustomers() {
       const custs = dashData.customers || [];
-      const opts = `<option value="">-- Select Customer / Bill (Optional) --</option>` +
-        custs.map(c => `<option value="${c.name}${c.phone ? ' (' + c.phone + ')' : ''}">${c.name}${c.phone ? ' • ' + c.phone : ''}</option>`).join("");
+      const opts = `<option value="">-- Select Customer / Bill --</option>` + custs.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
       document.getElementById("outCustomerSelect").innerHTML = opts;
       document.getElementById("inCustomerSelect").innerHTML = opts;
-
-      const list = document.getElementById("customerList");
-      if (!custs.length) {
-        list.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:13px; padding:20px;">No customers or bills added yet. Tap <b>+ Add Customer / Bill</b> above.</p>`;
-        return;
-      }
-      list.innerHTML = custs.map(c => {
-        const key = c.name.toLowerCase();
-        const cIn = dashData.topups
-          .filter(t => (t.notes || "").toLowerCase().includes(key))
-          .reduce((s, t) => s + Number(t.amount), 0);
-        const cOut = dashData.expenses
-          .filter(e => e.status === "Approved" && (e.project_tag || "").toLowerCase().includes(key))
-          .reduce((s, e) => s + Number(e.amount), 0);
-        const net = cIn - cOut;
-        const safeName = c.name.replace(/'/g, "\\'");
-
-        return `
-          <div class="cust-card">
-            <div class="cust-top">
-              <div>
-                <div class="staff-name">${c.name}</div>
-                <div class="staff-meta">${c.phone ? `📞 ${c.phone}` : "No number saved"}</div>
-              </div>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <button onclick="filterByCustomer('${safeName}')" class="mini-btn" style="background:#eef2ff; color:var(--primary);">Entries</button>
-                ${c.phone ? `<a href="tel:${c.phone}" class="mini-btn" style="background:#eef2ff; color:var(--primary); text-decoration:none;">Call</a>` : ""}
-                <button onclick="deleteCustomer('${c.id}', '${safeName}')" class="mini-btn" style="background:var(--red-bg); color:var(--red);" title="Delete">🗑</button>
-              </div>
-            </div>
-            <div class="cust-stats">
-              <div>
-                <div style="color:var(--muted); font-size:10px;">CASH IN (+)</div>
-                <strong style="color:var(--green);">₹${cIn.toLocaleString("en-IN")}</strong>
-              </div>
-              <div>
-                <div style="color:var(--muted); font-size:10px;">CASH OUT (-)</div>
-                <strong style="color:var(--red);">₹${cOut.toLocaleString("en-IN")}</strong>
-              </div>
-              <div style="text-align:right;">
-                <div style="color:var(--muted); font-size:10px;">NET BALANCE</div>
-                <strong style="color:${net >= 0 ? 'var(--primary)' : 'var(--red)'};">₹${net.toLocaleString("en-IN")}</strong>
-              </div>
-            </div>
-          </div>`;
+      document.getElementById("customerList").innerHTML = custs.map(c => {
+        const k = c.name.toLowerCase();
+        const cIn = dashData.topups.filter(t => (t.notes || "").toLowerCase().includes(k)).reduce((s, t) => s + Number(t.amount), 0);
+        const cOut = dashData.expenses.filter(e => e.status === "Approved" && (e.project_tag || "").toLowerCase().includes(k)).reduce((s, e) => s + Number(e.amount), 0);
+        return `<div class="cust-card"><div class="cust-top"><div><div class="staff-name">${c.name}</div><div class="staff-meta">${c.phone || ""}</div></div>
+          <button onclick="deleteCustomer('${c.id}')" class="mini-btn" style="background:var(--red-bg); color:var(--red)">🗑</button></div>
+          <div class="cust-stats">
+            <div><small>IN (+)</small><br><strong style="color:var(--green)">₹${cIn.toLocaleString("en-IN")}</strong></div>
+            <div><small>OUT (-)</small><br><strong style="color:var(--red)">₹${cOut.toLocaleString("en-IN")}</strong></div>
+            <div style="text-align:right"><small>BAL</small><br><strong>₹${(cIn - cOut).toLocaleString("en-IN")}</strong></div>
+          </div></div>`;
       }).join("");
     }
     function renderStaffList() {
-      const sel = document.getElementById("staffSelect");
-      sel.innerHTML = dashData.users.map(u => `<option value="${u.id}">${u.name} (${u.email})</option>`).join("");
-
-      const list = document.getElementById("staffList");
-      list.innerHTML = dashData.users.map(u => {
+      document.getElementById("staffSelect").innerHTML = dashData.users.map(u => `<option value="${u.id}">${u.name} (${u.email})</option>`).join("");
+      document.getElementById("staffList").innerHTML = dashData.users.map(u => {
         const uIn = dashData.topups.filter(t => t.user_id === u.id).reduce((s, t) => s + Number(t.amount), 0);
         const uOut = dashData.expenses.filter(e => e.user_id === u.id && e.status === "Approved").reduce((s, e) => s + Number(e.amount), 0);
-        const canDelete = u.id !== currentUser.id;
-        return `
-          <div class="staff-card">
-            <div>
-              <div class="staff-name">${u.name} <span class="role-pill role-${u.role}">${u.role}</span></div>
-              <div class="staff-meta">${u.email}</div>
-            </div>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div class="staff-bal">
-                ₹${(uIn - uOut).toLocaleString("en-IN")}
-                <div style="font-size:10px; color:var(--muted); font-weight:400;">Balance</div>
-              </div>
-              ${canDelete ? `<button onclick="deleteMember('${u.id}', '${u.name.replace(/'/g, "\\'")}')" class="mini-btn" style="background:var(--red-bg); color:var(--red);" title="Delete Member">🗑</button>` : ""}
-            </div>
-          </div>`;
+        return `<div class="cust-card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div><div class="staff-name">${u.name} <span class="role-pill role-${u.role}">${u.role}</span></div><div class="staff-meta">${u.email}</div></div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong style="color:var(--primary)">₹${(uIn - uOut).toLocaleString("en-IN")}</strong>
+            ${u.id !== currentUser.id ? `<button onclick="deleteMember('${u.id}')" class="mini-btn" style="background:var(--red-bg); color:var(--red)">🗑</button>` : ""}
+          </div></div>`;
       }).join("");
     }
 
-    async function addCustomer(ev) {
+    function openEdit(type, id, amount, title, sub, mode) {
+      document.getElementById("editType").value = type;
+      document.getElementById("editId").value = id;
+      document.getElementById("editAmount").value = amount;
+      document.getElementById("editCatOrMode").value = title;
+      document.getElementById("editTagOrNote").value = sub === "General" ? "" : sub;
+      document.getElementById("editPayMode").value = mode;
+      document.getElementById("editPayMode").classList.toggle("hidden", type === "in");
+      document.getElementById("editTitle").innerText = type === "in" ? "Edit Cash In Entry" : "Edit Cash Out Entry";
+      openModal("editModal");
+    }
+
+    async function saveEdit(ev) {
       ev.preventDefault();
-      const res = await fetch("/api/customers", { method: "POST", body: new FormData(ev.target) });
-      if (!res.ok) return alert("Error saving customer");
-      ev.target.reset();
-      closeModals();
-      loadDashboard();
-    }
-
-    async function deleteCustomer(custId, custName) {
-      if (!confirm(`Delete ${custName}?`)) return;
-      const res = await fetch(`/api/customers/${custId}`, { method: "DELETE" });
-      if (!res.ok) return alert("Failed to delete customer");
-      loadDashboard();
-    }
-
-    async function deleteMember(userId, userName) {
-      if (!confirm(`Delete ${userName} and all their entries permanently?`)) return;
-      const res = await fetch(`/api/users/${userId}`, { method: "DELETE" });
-      if (!res.ok) return alert((await res.json()).detail || "Failed to delete member");
-      loadDashboard();
+      const type = document.getElementById("editType").value;
+      const id = document.getElementById("editId").value;
+      const fd = new FormData();
+      fd.append("amount", document.getElementById("editAmount").value);
+      if (type === "in") {
+        fd.append("mode", document.getElementById("editCatOrMode").value);
+        fd.append("notes", document.getElementById("editTagOrNote").value);
+        await fetch(`/api/topups/${id}`, { method: "PUT", body: fd });
+      } else {
+        fd.append("category", document.getElementById("editCatOrMode").value);
+        fd.append("project_tag", document.getElementById("editTagOrNote").value);
+        fd.append("payment_mode", document.getElementById("editPayMode").value);
+        await fetch(`/api/expenses/${id}`, { method: "PUT", body: fd });
+      }
+      closeModals(); loadDashboard();
     }
 
     function renderEntries() {
       const q = document.getElementById("searchInput").value.toLowerCase();
       const userMap = {};
       if (dashData.users) dashData.users.forEach(u => userMap[u.id] = u.name);
-
       const combined = [
-        ...dashData.topups.map(t => ({
-          type: "in", id: t.id, user_id: t.user_id, amount: t.amount,
-          title: "Cash In / Top-up", sub: t.notes || t.mode, mode: t.mode,
-          status: "Approved", created_at: t.created_at
-        })),
-        ...dashData.expenses.map(e => ({
-          type: "out", id: e.id, user_id: e.user_id, amount: e.amount,
-          title: e.category, sub: e.project_tag || "General", mode: e.payment_mode,
-          status: e.status, bill_url: e.bill_url, created_at: e.created_at
-        }))
+        ...dashData.topups.map(t => ({ type: "in", id: t.id, user_id: t.user_id, amount: t.amount, title: t.mode, sub: t.notes || "General", mode: t.mode, status: "Approved", created_at: t.created_at })),
+        ...dashData.expenses.map(e => ({ type: "out", id: e.id, user_id: e.user_id, amount: e.amount, title: e.category, sub: e.project_tag || "General", mode: e.payment_mode, status: e.status, bill_url: e.bill_url, created_at: e.created_at }))
       ].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
-      const filtered = combined.filter(item =>
-        item.title.toLowerCase().includes(q) ||
-        item.sub.toLowerCase().includes(q) ||
-        (userMap[item.user_id] || "").toLowerCase().includes(q)
-      );
-
+      const filtered = combined.filter(i => i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q) || (userMap[i.user_id] || "").toLowerCase().includes(q));
       document.getElementById("entryCount").innerText = `${filtered.length} entries`;
 
       document.getElementById("expenseList").innerHTML = filtered.map(e => `
         <div class="entry-card ${e.type === 'in' ? 'cash-in' : ''}">
           <div>
-            <div class="entry-cat">
-              ${e.title} ${currentUser.role === "admin" ? `<span style="color:var(--primary); font-size:12px;">• ${userMap[e.user_id] || "Member"}</span>` : ""}
-            </div>
-            <div class="entry-sub">
-              <span class="tag">${e.sub}</span>
-              <span>${e.mode}</span> •
-              <span class="status-pill st-${e.status}">${e.status}</span>
-            </div>
-            <div class="entry-sub" style="margin-top:4px;">
-              ${new Date(e.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
-              ${e.bill_url ? ` • <a href="${e.bill_url}" target="_blank" style="color:var(--primary); font-weight:600;">📎 View Bill</a>` : ""}
-            </div>
+            <div class="entry-cat">${e.title} ${currentUser.role === "admin" ? `<span style="color:var(--primary); font-size:12px;">• ${userMap[e.user_id] || ""}</span>` : ""}</div>
+            <div class="entry-sub"><span class="tag">${e.sub}</span> ${e.mode} • <span class="status-pill st-${e.status}">${e.status}</span></div>
+            <div class="entry-sub" style="margin-top:4px;">${new Date(e.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+              ${e.bill_url ? ` • <a href="${e.bill_url}" target="_blank" style="color:var(--primary); font-weight:600;">📎 Bill</a>` : ""}</div>
           </div>
           <div>
-            <div class="entry-amt ${e.type === 'in' ? 'amt-in' : 'amt-out'}">
-              ${e.type === 'in' ? '+' : '-'}₹${Number(e.amount).toLocaleString("en-IN")}
+            <div class="entry-amt ${e.type === 'in' ? 'amt-in' : 'amt-out'}">${e.type === 'in' ? '+' : '-'}₹${Number(e.amount).toLocaleString("en-IN")}</div>
+            <div class="action-btns">
+              <button onclick="openEdit('${e.type}','${e.id}','${e.amount}','${e.title.replace(/'/g,"")}','${e.sub.replace(/'/g,"")}','${e.mode}')" class="mini-btn" style="background:#eef2ff; color:var(--primary)">✎ Edit</button>
+              ${currentUser.role === "admin" && e.type === "out" && e.status === "Pending" ? `
+                <button onclick="setStatus('${e.id}','Approved')" class="mini-btn" style="background:var(--green-bg); color:var(--green)">✓</button>
+                <button onclick="setStatus('${e.id}','Rejected')" class="mini-btn" style="background:var(--red-bg); color:var(--red)">✕</button>` : ""}
             </div>
-            ${currentUser.role === "admin" && e.type === "out" && e.status === "Pending" ? `
-              <div class="action-btns">
-                <button onclick="setStatus('${e.id}','Approved')" class="mini-btn" style="background:var(--green-bg); color:var(--green);">✓ Approve</button>
-                <button onclick="setStatus('${e.id}','Rejected')" class="mini-btn" style="background:var(--red-bg); color:var(--red);">✕</button>
-              </div>` : ""}
           </div>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
 
     async function submitExpense(ev) {
       ev.preventDefault();
-      const fd = new FormData(ev.target);
-      fd.append("user_id", currentUser.id);
+      const fd = new FormData(ev.target); fd.append("user_id", currentUser.id);
       const res = await fetch("/api/expenses", { method: "POST", body: fd });
       if (!res.ok) return alert((await res.json()).detail);
-      ev.target.reset();
-      closeModals();
-      loadDashboard();
+      ev.target.reset(); closeModals(); loadDashboard();
     }
-
-    async function addStaff(ev) {
-      ev.preventDefault();
-      const res = await fetch("/api/users", { method: "POST", body: new FormData(ev.target) });
-      if (!res.ok) return alert("Error adding member (Email/Number might already exist)");
-      ev.target.reset();
-      closeModals();
-      loadDashboard();
-    }
-
-    async function giveTopup(ev) {
-      ev.preventDefault();
-      const res = await fetch("/api/topups", { method: "POST", body: new FormData(ev.target) });
-      if (!res.ok) return alert("Error saving Cash In");
-      ev.target.reset();
-      closeModals();
-      loadDashboard();
-    }
-
-    async function setStatus(id, status) {
-      const fd = new FormData();
-      fd.append("status", status);
-      await fetch(`/api/expenses/${id}`, { method: "PATCH", body: fd });
-      loadDashboard();
-    }
-
+    async function addCustomer(ev) { ev.preventDefault(); await fetch("/api/customers", { method: "POST", body: new FormData(ev.target) }); ev.target.reset(); closeModals(); loadDashboard(); }
+    async function deleteCustomer(id) { if (confirm("Delete customer?")) { await fetch(`/api/customers/${id}`, { method: "DELETE" }); loadDashboard(); } }
+    async function addStaff(ev) { ev.preventDefault(); await fetch("/api/users", { method: "POST", body: new FormData(ev.target) }); ev.target.reset(); closeModals(); loadDashboard(); }
+    async function deleteMember(id) { if (confirm("Delete member?")) { await fetch(`/api/users/${id}`, { method: "DELETE" }); loadDashboard(); } }
+    async function giveTopup(ev) { ev.preventDefault(); await fetch("/api/topups", { method: "POST", body: new FormData(ev.target) }); ev.target.reset(); closeModals(); loadDashboard(); }
+    async function setStatus(id, status) { const fd = new FormData(); fd.append("status", status); await fetch(`/api/expenses/${id}`, { method: "PATCH", body: fd }); loadDashboard(); }
     function exportCSV() {
       if (!dashData) return;
       const rows = [["Date", "Type", "Category/Mode", "Customer/Tag", "Amount", "Status"]];
       dashData.expenses.forEach(e => rows.push([e.created_at, "Cash Out", e.category, e.project_tag, e.amount, e.status]));
       dashData.topups.forEach(t => rows.push([t.created_at, "Cash In", t.mode, t.notes, t.amount, "Approved"]));
-      const csv = rows.map(r => r.join(",")).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      a.download = "CashBook_Report.csv";
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" })); a.download = "CashBook_Report.csv"; a.click();
     }
   </script>
 </body>
