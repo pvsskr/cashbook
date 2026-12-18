@@ -160,15 +160,15 @@
     </div>
   </div>
 
-  <!-- Bottom Action Buttons -->
+  <!-- Bottom Action Buttons (Both Admin & Staff see + CASH IN and - CASH OUT) -->
   <div id="bottomBar" class="bottom-bar hidden">
     <div class="bottom-inner">
-      <button id="btnCashIn" onclick="openModal('cashInModal')" class="btn btn-green hidden">+ CASH IN (Add Funds)</button>
-      <button id="btnCashOut" onclick="openModal('cashOutModal')" class="btn btn-red hidden">- CASH OUT (Log Expense)</button>
+      <button id="btnCashIn" onclick="openModal('cashInModal')" class="btn btn-green">+ CASH IN</button>
+      <button id="btnCashOut" onclick="openModal('cashOutModal')" class="btn btn-red">- CASH OUT</button>
     </div>
   </div>
 
-  <!-- Modal: Cash Out (Staff Expense) -->
+  <!-- Modal: Cash Out (Expense) -->
   <div id="cashOutModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -198,11 +198,11 @@
     </div>
   </div>
 
-  <!-- Modal: Cash In (Admin Issue Funds) -->
+  <!-- Modal: Cash In (Add Funds / Received) -->
   <div id="cashInModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3 style="color:var(--green);">+ Cash In (Issue Staff Funds)</h3>
+        <h3 style="color:var(--green);">+ Cash In (Add Funds / Received)</h3>
         <button class="close-x" onclick="closeModals()">✕</button>
       </div>
       <form onsubmit="giveTopup(event)">
@@ -210,11 +210,11 @@
         <input name="amount" type="number" step="0.01" placeholder="Amount (₹)" required />
         <select name="mode">
           <option>UPI Transfer</option>
-          <option>Cash Given</option>
+          <option>Cash Given / Received</option>
           <option>Bank NEFT/IMPS</option>
         </select>
-        <input name="notes" placeholder="Remark / Purpose (e.g., Site Advance)" />
-        <button class="btn btn-green">Add Funds to Wallet</button>
+        <input name="notes" placeholder="Remark / Purpose (e.g., Site Advance or Cash Received)" />
+        <button class="btn btn-green">Save Cash In Entry</button>
       </form>
     </div>
   </div>
@@ -295,11 +295,9 @@
       if (currentUser.role === "admin") {
         document.getElementById("netLabel").innerText = "Total Company Float Balance";
         document.getElementById("adminTabs").classList.remove("hidden");
-        document.getElementById("btnCashIn").classList.remove("hidden");
-        document.getElementById("btnCashOut").classList.add("hidden");
         renderStaffList();
       } else {
-        document.getElementById("btnCashOut").classList.remove("hidden");
+        document.getElementById("staffSelect").innerHTML = `<option value="${currentUser.id}">${currentUser.name} (Self / Cash Received)</option>`;
       }
 
       renderEntries();
@@ -335,7 +333,7 @@
       const combined = [
         ...dashData.topups.map(t => ({
           type: "in", id: t.id, user_id: t.user_id, amount: t.amount,
-          title: "Wallet Top-up", sub: t.notes || t.mode, mode: t.mode,
+          title: "Cash In / Top-up", sub: t.notes || t.mode, mode: t.mode,
           status: "Approved", created_at: t.created_at
         })),
         ...dashData.expenses.map(e => ({
