@@ -25,18 +25,19 @@ def serve_ui():
         return f.read()
 
 @app.post("/api/login")
-def login(email: str = Form(...)):
+def login(identifier: str = Form(...)):
     sb = get_sb()
-    res = sb.table("users").select("*").eq("email", email.lower().strip()).execute()
+    clean_id = identifier.lower().strip()
+    res = sb.table("users").select("*").eq("email", clean_id).execute()
     if not res.data:
-        raise HTTPException(status_code=404, detail=f"Email '{email}' not found in users table.")
+        raise HTTPException(status_code=404, detail=f"'{identifier}' not found. Ask an Admin to add you.")
     return res.data[0]
 
 @app.post("/api/users")
-def add_user(email: str = Form(...), name: str = Form(...), role: str = Form("staff"), daily_limit: float = Form(2000)):
+def add_user(identifier: str = Form(...), name: str = Form(...), role: str = Form("staff")):
     sb = get_sb()
     res = sb.table("users").insert({
-        "email": email.lower().strip(), "name": name, "role": role, "daily_limit": daily_limit
+        "email": identifier.lower().strip(), "name": name.strip(), "role": role
     }).execute()
     return res.data[0]
 
@@ -61,8 +62,6 @@ async def add_expense(
     user = sb.table("users").select("*").eq("id", user_id).single().execute().data
     if user["status"] != "active":
         raise HTTPException(status_code=403, detail="Account paused by Admin")
-    if user["role"] != "admin" and amount > float(user["daily_limit"]):
-        raise HTTPException(status_code=400, detail=f"Exceeds daily limit of ₹{user['daily_limit']}")
 
     bill_url = ""
     if bill and bill.filename:
