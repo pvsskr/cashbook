@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CashBook — Staff Expense & Ledger</title>
+  <title>CashBook — Staff & Admin Ledger</title>
   <style>
     :root {
       --primary: #1a56db;
@@ -67,6 +67,9 @@
     .staff-name { font-weight: 700; font-size: 14px; }
     .staff-meta { font-size: 12px; color: var(--muted); }
     .staff-bal { font-weight: 800; font-size: 15px; color: var(--primary); text-align: right; }
+    .role-pill { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; margin-left: 4px; }
+    .role-admin { background: #dbeafe; color: #1e40af; }
+    .role-staff { background: #f3f4f6; color: #374151; }
 
     .section-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
     .entry-card { background: var(--card); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; border-left: 4px solid var(--red); box-shadow: 0 1px 3px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: flex-start; }
@@ -105,9 +108,9 @@
   <div class="container">
     <div id="loginBox" class="login-card">
       <div class="login-logo">₹</div>
-      <h2>Staff Wallet & CashBook</h2>
-      <p>Sign in with your registered work email</p>
-      <input id="emailInput" type="email" placeholder="name@company.com" />
+      <h2>Staff & Admin CashBook</h2>
+      <p>Sign in with your registered Email or Mobile Number</p>
+      <input id="idInput" type="text" placeholder="Email or Mobile Number (e.g. 9876543210)" />
       <button onclick="login()" class="btn btn-primary">Continue →</button>
     </div>
     <div id="appBox" class="hidden">
@@ -138,19 +141,19 @@
 
       <div id="adminTabs" class="tabs hidden">
         <button class="tab active" onclick="switchTab('entries', this)">All Entries</button>
-        <button class="tab" onclick="switchTab('staff', this)">Staff Wallets</button>
+        <button class="tab" onclick="switchTab('staff', this)">Team & Admins</button>
       </div>
 
       <div id="staffTabBox" class="hidden">
         <div class="section-title">
-          <span>Team Wallets</span>
-          <button onclick="openModal('addStaffModal')" style="background:var(--primary); color:#fff; border:none; padding:4px 10px; border-radius:6px; font-size:12px; cursor:pointer;">+ New Staff</button>
+          <span>All Members</span>
+          <button onclick="openModal('addStaffModal')" style="background:var(--primary); color:#fff; border:none; padding:5px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">+ Add Member / Admin</button>
         </div>
         <div id="staffList"></div>
       </div>
 
       <div id="entriesTabBox">
-        <input id="searchInput" type="text" placeholder="🔍 Search category, project tag, or staff..." oninput="renderEntries()" />
+        <input id="searchInput" type="text" placeholder="🔍 Search category, project tag, or member..." oninput="renderEntries()" />
         <div class="section-title">
           <span>Passbook Entries</span>
           <span id="entryCount">0 entries</span>
@@ -160,7 +163,7 @@
     </div>
   </div>
 
-  <!-- Bottom Action Buttons (Both Admin & Staff see + CASH IN and - CASH OUT) -->
+  <!-- Bottom Action Buttons -->
   <div id="bottomBar" class="bottom-bar hidden">
     <div class="bottom-inner">
       <button id="btnCashIn" onclick="openModal('cashInModal')" class="btn btn-green">+ CASH IN</button>
@@ -219,18 +222,21 @@
     </div>
   </div>
 
-  <!-- Modal: Add Staff (Admin) -->
+  <!-- Modal: Add Member or Admin -->
   <div id="addStaffModal" class="modal-bg hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3>Add Staff Member</h3>
+        <h3>Add New Member</h3>
         <button class="close-x" onclick="closeModals()">✕</button>
       </div>
       <form onsubmit="addStaff(event)">
-        <input name="name" placeholder="Staff Full Name" required />
-        <input name="email" type="email" placeholder="Staff Email Address" required />
-        <input name="daily_limit" type="number" value="2000" placeholder="Daily Spend Limit (₹)" required />
-        <button class="btn btn-primary">Create Staff Wallet</button>
+        <input name="name" placeholder="Full Name" required />
+        <input name="identifier" type="text" placeholder="Email or Mobile Number" required />
+        <select name="role">
+          <option value="staff">Staff (Needs Approval for Expenses)</option>
+          <option value="admin">Admin (Full Control & Can Add Members)</option>
+        </select>
+        <button class="btn btn-primary">Save Member</button>
       </form>
     </div>
   </div>
@@ -241,10 +247,10 @@
     if (currentUser) loadDashboard();
 
     async function login() {
-      const email = document.getElementById("emailInput").value;
-      if (!email) return alert("Enter your email");
+      const idVal = document.getElementById("idInput").value;
+      if (!idVal) return alert("Enter your Email or Mobile Number");
       const fd = new FormData();
-      fd.append("email", email);
+      fd.append("identifier", idVal);
       const res = await fetch("/api/login", { method: "POST", body: fd });
       if (!res.ok) return alert((await res.json()).detail);
       currentUser = await res.json();
@@ -314,12 +320,12 @@
         return `
           <div class="staff-card">
             <div>
-              <div class="staff-name">${u.name} <span style="font-size:11px; color:var(--muted);">(${u.role})</span></div>
-              <div class="staff-meta">${u.email} • Limit: ₹${u.daily_limit}/day</div>
+              <div class="staff-name">${u.name} <span class="role-pill role-${u.role}">${u.role}</span></div>
+              <div class="staff-meta">${u.email}</div>
             </div>
             <div class="staff-bal">
               ₹${(uIn - uOut).toLocaleString("en-IN")}
-              <div style="font-size:10px; color:var(--muted); font-weight:400;">Remaining</div>
+              <div style="font-size:10px; color:var(--muted); font-weight:400;">Balance</div>
             </div>
           </div>`;
       }).join("");
@@ -355,7 +361,7 @@
         <div class="entry-card ${e.type === 'in' ? 'cash-in' : ''}">
           <div>
             <div class="entry-cat">
-              ${e.title} ${currentUser.role === "admin" ? `<span style="color:var(--primary); font-size:12px;">• ${userMap[e.user_id] || "Staff"}</span>` : ""}
+              ${e.title} ${currentUser.role === "admin" ? `<span style="color:var(--primary); font-size:12px;">• ${userMap[e.user_id] || "Member"}</span>` : ""}
             </div>
             <div class="entry-sub">
               <span class="tag">${e.sub}</span>
@@ -395,7 +401,7 @@
     async function addStaff(ev) {
       ev.preventDefault();
       const res = await fetch("/api/users", { method: "POST", body: new FormData(ev.target) });
-      if (!res.ok) return alert("Error adding staff");
+      if (!res.ok) return alert("Error adding member (Email/Number might already exist)");
       ev.target.reset();
       closeModals();
       loadDashboard();
@@ -404,7 +410,7 @@
     async function giveTopup(ev) {
       ev.preventDefault();
       const res = await fetch("/api/topups", { method: "POST", body: new FormData(ev.target) });
-      if (!res.ok) return alert("Error adding funds");
+      if (!res.ok) return alert("Error saving Cash In");
       ev.target.reset();
       closeModals();
       loadDashboard();
