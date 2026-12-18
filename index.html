@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff CashBook</title>
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 p-4 max-w-md mx-auto">
+  <h1 class="text-2xl font-bold text-indigo-700 mb-4">Staff CashBook</h1>
+
+  <!-- Login -->
+  <div id="loginBox" class="bg-white p-4 rounded shadow">
+    <input id="emailInput" type="email" placeholder="Enter your registered email" class="w-full border p-2 rounded mb-3" />
+    <button onclick="login()" class="w-full bg-indigo-600 text-white py-2 rounded font-semibold">Login</button>
+  </div>
+
+  <!-- App Container -->
+  <div id="appBox" class="hidden space-y-4">
+    <div class="bg-white p-4 rounded shadow flex justify-between items-center">
+      <div>
+        <p class="text-sm text-gray-500" id="userRole"></p>
+        <h2 class="font-bold text-lg" id="userName"></h2>
+      </div>
+      <button onclick="logout()" class="text-xs text-red-600 underline">Logout</button>
+    </div>
+
+    <!-- Staff View -->
+    <div id="staffView" class="hidden space-y-4">
+      <div class="bg-indigo-600 text-white p-4 rounded shadow">
+        <p class="text-sm">Available Wallet Balance</p>
+        <p class="text-3xl font-bold" id="walletBalance">₹0</p>
+      </div>
+
+      <form onsubmit="submitExpense(event)" class="bg-white p-4 rounded shadow space-y-3">
+        <h3 class="font-bold">Log New Expense</h3>
+        <input name="amount" type="number" step="0.01" placeholder="Amount (₹)" required class="w-full border p-2 rounded" />
+        <select name="category" class="w-full border p-2 rounded">
+          <option>Fuel</option><option>Food</option><option>Travel</option><option>Material</option><option>Office</option>
+        </select>
+        <input name="project_tag" placeholder="Site / Project Tag (optional)" class="w-full border p-2 rounded" />
+        <select name="payment_mode" class="w-full border p-2 rounded">
+          <option>Personal UPI</option><option>Cash</option><option>Bank Transfer</option>
+        </select>
+        <label class="block text-xs text-gray-600">Upload Bill / UPI Screenshot:</label>
+        <input name="bill" type="file" accept="image/*" class="w-full text-sm" />
+        <button class="w-full bg-green-600 text-white py-2 rounded font-semibold">Submit Expense</button>
+      </form>
+    </div>
+
+    <!-- Admin View -->
+    <div id="adminView" class="hidden space-y-4">
+      <form onsubmit="addStaff(event)" class="bg-white p-4 rounded shadow space-y-2">
+        <h3 class="font-bold">Add Staff Member</h3>
+        <input name="name" placeholder="Staff Name" required class="w-full border p-2 rounded" />
+        <input name="email" type="email" placeholder="Staff Email" required class="w-full border p-2 rounded" />
+        <input name="daily_limit" type="number" value="2000" placeholder="Daily Limit (₹)" class="w-full border p-2 rounded" />
+        <button class="w-full bg-indigo-600 text-white py-2 rounded">Add Staff</button>
+      </form>
+
+      <form onsubmit="giveTopup(event)" class="bg-white p-4 rounded shadow space-y-2">
+        <h3 class="font-bold">Add Cash / Wallet Allowance</h3>
+        <select id="staffSelect" name="user_id" class="w-full border p-2 rounded"></select>
+        <input name="amount" type="number" placeholder="Amount (₹)" required class="w-full border p-2 rounded" />
+        <input name="notes" placeholder="Note (e.g., Site Advance)" class="w-full border p-2 rounded" />
+        <button class="w-full bg-blue-600 text-white py-2 rounded">Add Funds</button>
+      </form>
+    </div>
+
+    <!-- Expense History -->
+    <div class="bg-white p-4 rounded shadow">
+      <h3 class="font-bold mb-2">Expenses</h3>
+      <div id="expenseList" class="space-y-2 text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = JSON.parse(localStorage.getItem("cb_user") || "null");
+    if (currentUser) loadDashboard();
+
+    async function login() {
+      const fd = new FormData();
+      fd.append("email", document.getElementById("emailInput").value);
+      const res = await fetch("/api/login", { method: "POST", body: fd });
+      if (!res.ok) return alert((await res.json()).detail);
+      currentUser = await res.json();
+      localStorage.setItem("cb_user", JSON.stringify(currentUser));
+      loadDashboard();
+    }
+
+    function logout() {
+      localStorage.removeItem("cb_user");
+      location.reload();
+    }
+
+    async function loadDashboard() {
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("appBox").classList.remove("hidden");
+      document.getElementById("userName").innerText = currentUser.name;
+      document.getElementById("userRole").innerText = currentUser.role.toUpperCase();
+
+      const res = await fetch(`/api/dashboard/${currentUser.id}`);
+      const data = await res.json();
+
+      if (currentUser.role === "admin") {
+        document.getElementById("adminView").classList.remove("hidden");
+        const sel = document.getElementById("staffSelect");
+        sel.innerHTML = data.users.map(u => `<option value="${u.id}">${u.name} (${u.email})</option>`).join("");
+      } else {
+        document.getElementById("staffView").classList.remove("hidden");
+        document.getElementById("walletBalance").innerText = `₹${data.balance}`;
+      }
+
+      const list = document.getElementById("expenseList");
+      list.innerHTML = data.expenses.map(e => `
+        <div class="border-b pb-2 flex justify-between items-center">
+          <div>
+            <p class="font-semibold">₹${e.amount} • ${e.category} <span class="text-xs text-gray-500">(${e.project_tag || "General"})</span></p>
+            <p class="text-xs text-gray-500">${e.payment_mode} • <b>${e.status}</b></p>
+            ${e.bill_url ? `<a href="${e.bill_url}" target="_blank" class="text-xs text-blue-600 underline">View Receipt</a>` : ""}
+          </div>
+          ${currentUser.role === "admin" && e.status === "Pending" ? `
+            <div class="space-x-1">
+              <button onclick="setStatus('${e.id}','Approved')" class="bg-green-500 text-white px-2 py-1 rounded text-xs">✓</button>
+              <button onclick="setStatus('${e.id}','Rejected')" class="bg-red-500 text-white px-2 py-1 rounded text-xs">✕</button>
+            </div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    async function submitExpense(ev) {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      fd.append("user_id", currentUser.id);
+      const res = await fetch("/api/expenses", { method: "POST", body: fd });
+      if (!res.ok) return alert((await res.json()).detail);
+      ev.target.reset();
+      loadDashboard();
+    }
+
+    async function addStaff(ev) {
+      ev.preventDefault();
+      await fetch("/api/users", { method: "POST", body: new FormData(ev.target) });
+      ev.target.reset();
+      loadDashboard();
+    }
+
+    async function giveTopup(ev) {
+      ev.preventDefault();
+      await fetch("/api/topups", { method: "POST", body: new FormData(ev.target) });
+      ev.target.reset();
+      alert("Funds added!");
+    }
+
+    async function setStatus(id, status) {
+      const fd = new FormData();
+      fd.append("status", status);
+      await fetch(`/api/expenses/${id}`, { method: "PATCH", body: fd });
+      loadDashboard();
+    }
+  </script>
+</body>
+</html>
