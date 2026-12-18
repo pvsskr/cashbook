@@ -2,7 +2,7 @@ import os
 import uuid
 import traceback
 from fastapi import FastAPI, Form, UploadFile, File, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from supabase import create_client
 
 app = FastAPI()
@@ -23,6 +23,23 @@ async def global_exception_handler(request, exc):
 def serve_ui():
     with open("index.html", "r", encoding="utf-8") as f:
         return f.read()
+
+@app.get("/manifest.json")
+def manifest():
+    return JSONResponse({
+        "name": "CashBook Staff & Ledger",
+        "short_name": "CashBook",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#1a56db",
+        "theme_color": "#1a56db",
+        "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"}]
+    })
+
+@app.get("/icon.svg")
+def icon():
+    svg = '<svg xmlns="http://w3.org" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#1a56db"/><text x="50" y="68" font-size="56" font-family="Arial" font-weight="bold" fill="white" text-anchor="middle">₹</text></svg>'
+    return Response(content=svg, media_type="image/svg+xml")
 
 @app.post("/api/login")
 def login(identifier: str = Form(...)):
@@ -70,10 +87,10 @@ def add_topup(user_id: str = Form(...), amount: float = Form(...), mode: str = F
     return res.data[0]
 
 @app.put("/api/topups/{topup_id}")
-def edit_topup(topup_id: str, user_id: str = Form(...), amount: float = Form(...), mode: str = Form(...), notes: str = Form("")):
+def edit_topup(topup_id: str, amount: float = Form(...), mode: str = Form(...), notes: str = Form("")):
     sb = get_sb()
     res = sb.table("wallet_topups").update({
-        "user_id": user_id, "amount": amount, "mode": mode, "notes": notes
+        "amount": amount, "mode": mode, "notes": notes
     }).eq("id", topup_id).execute()
     return res.data[0]
 
@@ -118,11 +135,12 @@ def edit_expense(
     amount: float = Form(...),
     category: str = Form(...),
     project_tag: str = Form(""),
-    payment_mode: str = Form("Personal UPI")
+    payment_mode: str = Form(...)
 ):
     sb = get_sb()
     res = sb.table("expenses").update({
-        "amount": amount, "category": category, "project_tag": project_tag, "payment_mode": payment_mode
+        "amount": amount, "category": category,
+        "project_tag": project_tag, "payment_mode": payment_mode
     }).eq("id", expense_id).execute()
     return res.data[0]
 
