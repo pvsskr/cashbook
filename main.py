@@ -41,6 +41,12 @@ def add_user(identifier: str = Form(...), name: str = Form(...), role: str = For
     }).execute()
     return res.data[0]
 
+@app.delete("/api/users/{user_id}")
+def delete_user(user_id: str):
+    sb = get_sb()
+    sb.table("users").delete().eq("id", user_id).execute()
+    return {"status": "deleted"}
+
 @app.post("/api/topups")
 def add_topup(user_id: str = Form(...), amount: float = Form(...), mode: str = Form("Cash Given"), notes: str = Form("")):
     sb = get_sb()
